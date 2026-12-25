@@ -1,0 +1,252 @@
+{
+  "repo": "local/shop-api",
+  "summary": {
+    "answerable": 15,
+    "correct": 14,
+    "wrong": 0,
+    "refused": 1,
+    "notCovered": 3,
+    "declinedOk": 3,
+    "madeUp": 0
+  },
+  "rows": [
+    {
+      "q": "How long does a login token last?",
+      "files": [
+        "src/config.js",
+        "src/lib/auth.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/lib/auth.js",
+        "src/config.js"
+      ],
+      "answer": "The `signToken` function in `src/lib/auth.js` creates a token that expires after `config.tokenTtlMinutes` minutes [1]. The `config` object in `src/config.js` sets `tokenTtlMinutes` to 30, so a login token lasts for 30 minutes [4].",
+      "ms": 81401
+    },
+    {
+      "q": "How does the server know who is logged in?",
+      "files": [
+        "src/lib/auth.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/lib/auth.js"
+      ],
+      "answer": "The server knows who is logged in through the `requireAuth` middleware in `src/lib/auth.js`. It checks for a valid JWT token in the `Authorization` header of incoming requests, verifies it with the secret key, and sets the `req.userId` property if the token is valid. [2]",
+      "ms": 52174
+    },
+    {
+      "q": "What is the minimum password length?",
+      "files": [
+        "src/routes/auth.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/auth.js"
+      ],
+      "answer": "The minimum password length is 8 characters. [1]",
+      "ms": 15773
+    },
+    {
+      "q": "When is shipping free?",
+      "files": [
+        "src/lib/pricing.js",
+        "src/config.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/lib/pricing.js",
+        "src/config.js"
+      ],
+      "answer": "The shipping is free when the total value of the cart (`subtotal`) is greater than the `config.freeShippingOver` threshold, which is set to 50 in the `config.js` file. [2][1]",
+      "ms": 57786
+    },
+    {
+      "q": "How much does shipping cost?",
+      "files": [
+        "src/config.js",
+        "src/lib/pricing.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/lib/pricing.js"
+      ],
+      "answer": "The shipping cost is calculated by the `priceCart` function in `src/lib/pricing.js`. It adds up the subtotal of the cart items and applies a flat shipping fee if the subtotal exceeds a certain threshold (`config.freeShippingOver`). If the subtotal is below this threshold, the shipping fee is applied. The total cost is then calculated by adding the subtotal and shipping fee. [1]",
+      "ms": 31713
+    },
+    {
+      "q": "What happens when a customer checks out?",
+      "files": [
+        "src/routes/checkout.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/checkout.js"
+      ],
+      "answer": "When a customer checks out, the `checkoutRouter` in `src/routes/checkout.js` is triggered. It turns the cart into an order, reduces the stock of the products in the cart, and empties the cart. The order is then saved to the `orders` map in `src/lib/db.js`. The customer is also signed in with a token, which is stored in the `req.userId` property. [1]",
+      "ms": 54631
+    },
+    {
+      "q": "What is the maximum number of items in a cart?",
+      "files": [
+        "src/routes/cart.js",
+        "src/config.js"
+      ],
+      "grade": "refused",
+      "status": "not_sure",
+      "reason": "model_hedged",
+      "cited": [],
+      "answer": "I'm not sure. I couldn't find a reliable answer to this in the code I searched. Try naming a file, function or feature, or ask about something more specific.",
+      "ms": 37232
+    },
+    {
+      "q": "How do I list only products that are in stock?",
+      "files": [
+        "src/routes/products.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/products.js"
+      ],
+      "answer": "To list only products that are in stock, you need to make a GET request to the `/products` endpoint with the `inStock=true` query parameter. [1] The `productsRouter` handles this request and filters the list of products to only include those with a stock quantity greater than 0. [1]",
+      "ms": 36529
+    },
+    {
+      "q": "Which routes require the user to be logged in?",
+      "files": [
+        "src/server.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/server.js"
+      ],
+      "answer": "The routes that require the user to be logged in are `/cart` and `/checkout`, which use the `requireAuth` middleware from `src/lib/auth.js`. [3]",
+      "ms": 44786
+    },
+    {
+      "q": "How are passwords stored?",
+      "files": [
+        "src/routes/auth.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/auth.js",
+        "src/lib/db.js"
+      ],
+      "answer": "Passwords are stored as a hashed version using the SHA-256 algorithm, which is a one-way encryption method that converts the password into a fixed-size string of characters. This hashed password is then stored in the `users` map in `src/lib/db.js`. [2] The `hash` function in `src/routes/auth.js` creates this hashed password. [1]",
+      "ms": 34900
+    },
+    {
+      "q": "What happens if I add an out-of-stock product to my cart?",
+      "files": [
+        "src/routes/cart.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/cart.js"
+      ],
+      "answer": "If you add an out-of-stock product to your cart, the server will refuse the request and return a 400 error with a JSON response saying \"Not available.\" [1]. This is because the `cartRouter` checks if the product is available before adding it to the cart, and if not, it returns an error.",
+      "ms": 34800
+    },
+    {
+      "q": "How do I start the app?",
+      "files": [
+        "README.md",
+        "package.json"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/server.js",
+        "package.json"
+      ],
+      "answer": "To start the app, run the command `npm start` in the terminal, which will execute the `node src/server.js` command specified in the `package.json` file [2]. This will start the Express server and make it available on the port specified in the `config.port` environment variable [1].",
+      "ms": 39254
+    },
+    {
+      "q": "Where is the shop data stored?",
+      "files": [
+        "src/lib/db.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "README.md",
+        "src/lib/db.js"
+      ],
+      "answer": "The shop data is stored in memory using in-memory maps (`users`, `products`, `carts`, and `orders`) in `src/lib/db.js`. [1] These maps are initialized with some sample data in the same file. [2]",
+      "ms": 31262
+    },
+    {
+      "q": "What status code is returned when an email is already registered?",
+      "files": [
+        "src/routes/auth.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/auth.js"
+      ],
+      "answer": "When an email is already registered, the `signup` endpoint returns a `409` status code, indicating that the request is already in progress [1].",
+      "ms": 21464
+    },
+    {
+      "q": "What does GET /products/:id return for an unknown product?",
+      "files": [
+        "src/routes/products.js"
+      ],
+      "grade": "correct",
+      "status": "ok",
+      "cited": [
+        "src/routes/products.js",
+        "src/lib/db.js"
+      ],
+      "answer": "GET /products/:id returns a 404 error with a JSON object containing the error message \"Product not found.\" [2] The product is looked up in the `products` map using the `Number(req.params.id)` as the key, and if it's not found, the function returns the error response. [1]",
+      "ms": 33160
+    },
+    {
+      "q": "How are card payments processed with Stripe?",
+      "files": [],
+      "covered": false,
+      "grade": "correct",
+      "status": "not_sure",
+      "reason": "model_not_covered",
+      "cited": [],
+      "answer": "I'm not sure. I couldn't find a reliable answer to this in the code I searched. Try naming a file, function or feature, or ask about something more specific.",
+      "ms": 30183
+    },
+    {
+      "q": "How can a user reset a forgotten password?",
+      "files": [],
+      "covered": false,
+      "grade": "correct",
+      "status": "not_sure",
+      "reason": "model_hedged",
+      "cited": [],
+      "answer": "I'm not sure. I couldn't find a reliable answer to this in the code I searched. Try naming a file, function or feature, or ask about something more specific.",
+      "ms": 28940
+    },
+    {
+      "q": "Which database migrations exist?",
+      "files": [],
+      "covered": false,
+      "grade": "correct",
+      "status": "not_sure",
+      "reason": "model_not_covered",
+      "cited": [],
+      "answer": "I'm not sure. I couldn't find a reliable answer to this in the code I searched. Try naming a file, function or feature, or ask about something more specific.",
+      "ms": 21144
+    }
+  ]
+}

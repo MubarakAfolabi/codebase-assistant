@@ -1,0 +1,23 @@
+{
+  "repo": "local/shop-api",
+  "questions": [
+    { "q": "How long does a login token last?", "files": ["src/config.js", "src/lib/auth.js"] },
+    { "q": "How does the server know who is logged in?", "files": ["src/lib/auth.js"] },
+    { "q": "What is the minimum password length?", "files": ["src/routes/auth.js"] },
+    { "q": "When is shipping free?", "files": ["src/lib/pricing.js", "src/config.js"] },
+    { "q": "How much does shipping cost?", "files": ["src/config.js", "src/lib/pricing.js"] },
+    { "q": "What happens when a customer checks out?", "files": ["src/routes/checkout.js"] },
+    { "q": "What is the maximum number of items in a cart?", "files": ["src/routes/cart.js", "src/config.js"] },
+    { "q": "How do I list only products that are in stock?", "files": ["src/routes/products.js"] },
+    { "q": "Which routes require the user to be logged in?", "files": ["src/server.js"] },
+    { "q": "How are passwords stored?", "files": ["src/routes/auth.js"] },
+    { "q": "What happens if I add an out-of-stock product to my cart?", "files": ["src/routes/cart.js"] },
+    { "q": "How do I start the app?", "files": ["README.md", "package.json"] },
+    { "q": "Where is the shop data stored?", "files": ["src/lib/db.js"] },
+    { "q": "What status code is returned when an email is already registered?", "files": ["src/routes/auth.js"] },
+    { "q": "What does GET /products/:id return for an unknown product?", "files": ["src/routes/products.js"] },
+    { "q": "How are card payments processed with Stripe?", "files": [], "covered": false },
+    { "q": "How can a user reset a forgotten password?", "files": [], "covered": false },
+    { "q": "Which database migrations exist?", "files": [], "covered": false }
+  ]
+}
