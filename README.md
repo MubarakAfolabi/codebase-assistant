@@ -27,7 +27,7 @@ npm run migrate
 npm run index -- --dir ../fixtures/shop-api    # a small sample app
 npm run ask -- local/shop-api "When is shipping free?"
 npm run index -- expressjs/express             # any public GitHub repo
-npm start                                      # API on :4000
+npm start                                      # API on http://localhost:4000
 npm test                                       # unit tests, no database or model needed
 npm run eval                                   # 18-question test on the sample app
 ```
@@ -46,6 +46,25 @@ Visitors can paste a public GitHub link. The repository is private to that brows
 Limits, all set in `.env`: 3 repositories per visitor, about 300 chunks (a few minutes on Gemini's free tier), 150 files, 15 MB archive, 5 additions an hour per IP, one indexing job at a time. A repository someone already indexed from the command line is used as is. Failed attempts show their reason for an hour. If the server restarts mid-job, the half-finished repository is cleaned up after 30 minutes.
 
 **On an existing database run `npm run migrate` once** (it only adds columns and is safe to repeat).
+
+## Results on the sample app
+
+`npm run eval` asks 18 questions about the 11-file sample app in `fixtures/shop-api`: 15 the code answers and 3 it doesn't. With Gemini embeddings and Groq `openai/gpt-oss-120b` (`TOP_K=6`):
+
+| | Result |
+| --- | --- |
+| Answerable questions answered correctly, with the right file cited | 13 to 15 of 15 across repeated runs |
+| Questions the code doesn't cover, correctly declined | 3 of 3 |
+| Made-up answers | 0 in the main runs; 1 in one `TOP_K=8` run |
+
+This is a small test on a small app, and results vary by about one question from run to run, so I kept the default `TOP_K=6` instead of tuning it. It says nothing yet about large real-world repositories.
+
+## Deploy
+
+- **Database:** a Postgres with pgvector (for example Neon). Run `DATABASE_URL=... npm run migrate` once. Use a separate database from any other project that has a `chunks` table.
+- **API (for example Render):** root directory `api`, build `npm install`, start `npm start`. Set the same variables as `.env.example`; at minimum `DATABASE_URL`, `EMBED_PROVIDER`, `EMBED_API_KEY`, `EMBED_MODEL`, `EMBED_DIM`, `LLM_PROVIDER`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `CHAT_MODEL`, and `ALLOWED_ORIGIN` (your frontend's address). Keys live only in the host's environment settings, never in the repository.
+- **Frontend (for example Vercel):** set `NEXT_PUBLIC_API_URL` to the API's address.
+- **First repository:** `DATABASE_URL=... npm run index -- owner/name` from `api`, so the app has something to ask about on arrival.
 
 ## Limits
 
