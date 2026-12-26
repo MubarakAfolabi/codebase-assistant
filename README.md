@@ -34,8 +34,18 @@ npm run eval                                   # 18-question test on the sample 
 
 | Call | Notes |
 | --- | --- |
-| `GET /repos` | Indexed repositories. |
-| `POST /chat` | `{ question, repo: "owner/name" }` → `{ status, answer, sources: [{ path, startLine, endLine, url, excerpt }] }` |
+| `GET /repos` | Shared repositories plus this visitor's own (any status, with `progress_done` / `progress_total` while indexing). Send `X-Session-Id`. |
+| `POST /repos` | `{ url }` → adds a public GitHub repository for this visitor and indexes it in the background. `202` with `{ repo }` (poll `GET /repos` for progress), `200` if it already exists. Errors `{ error }`: 400 bad link, 409 too many repos, 429 rate limit, 503 busy. |
+| `DELETE /repos/:id` | Removes one of the visitor's own repositories. `204` or `404`. |
+| `POST /chat` | `{ question, repo: "owner/name" }` → `{ status, answer, sources: [{ path, startLine, endLine, url, excerpt }] }`. Send `X-Session-Id` to ask about your own repos. |
+
+## Adding a repository by link
+
+Visitors can paste a public GitHub link. The repository is private to that browser (`X-Session-Id`, a random id the frontend creates; not a login), indexed in the background, and deleted after 24 hours.
+
+Limits, all set in `.env`: 3 repositories per visitor, about 300 chunks (a few minutes on Gemini's free tier), 150 files, 15 MB archive, 5 additions an hour per IP, one indexing job at a time. A repository someone already indexed from the command line is used as is. Failed attempts show their reason for an hour. If the server restarts mid-job, the half-finished repository is cleaned up after 30 minutes.
+
+**On an existing database run `npm run migrate` once** (it only adds columns and is safe to repeat).
 
 ## Limits
 
